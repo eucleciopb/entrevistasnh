@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #870004;
+  --color-primary-container: #b3050a;
+  --color-on-primary: #ffffff;
+  --color-secondary: #036e00;
+  --color-secondary-container: #6cfd56;
+  --color-on-secondary-container: #037300;
+  --color-surface: #f8f9ff;
+  --color-surface-container: #e5eeff;
+  --color-surface-container-low: #eff4ff;
+  --color-surface-container-high: #dce9ff;
+  --color-surface-container-highest: #d3e4fe;
+  --color-on-surface: #0b1c30;
+  --color-on-surface-variant: #434653;
+  --color-outline: #737784;
+  --color-outline-variant: #c3c6d5;
+  
+  --font-manrope: var(--font-manrope);
+  --font-sans: var(--font-inter);
+}
+
+@layer base {
+  body {
+    @apply bg-surface text-on-surface font-sans;
+  }
+}
+
+.manrope {
+  font-family: var(--font-manrope);
+}

@@ -1,0 +1,32 @@
+{
+  "entities": {
+    "Candidate": {
+      "title": "Candidate",
+      "description": "A candidate application for a job vacancy",
+      "type": "object",
+      "properties": {
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "phone": { "type": "string" },
+        "birthDate": { "type": "string", "format": "date" },
+        "age": { "type": "number" },
+        "vacancy": { "type": "string", "enum": ["caixa", "balconista"] },
+        "totalScore": { "type": "number" },
+        "profile": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "verified", "interview", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "responses": { 
+          "type": "array",
+          "items": { "type": "number" }
+        }
+      },
+      "required": ["firstName", "lastName", "phone", "vacancy", "totalScore", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/candidates/{candidateId}": {
+      "schema": "Candidate",
+      "description": "Collection of all candidate applications"
+    }
+  }
+}

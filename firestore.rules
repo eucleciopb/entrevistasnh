@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidCandidate(candidate) {
+      return candidate.firstName is string && candidate.firstName.size() > 0 && candidate.firstName.size() <= 100 &&
+             candidate.lastName is string && candidate.lastName.size() > 0 && candidate.lastName.size() <= 100 &&
+             candidate.phone is string && candidate.phone.size() >= 8 && candidate.phone.size() <= 20 &&
+             candidate.vacancy in ['caixa', 'balconista'] &&
+             candidate.totalScore is number &&
+             candidate.createdAt == request.time;
+    }
+
+    match /candidates/{candidateId} {
+      allow create: if isValidId(candidateId) && 
+                      isValidCandidate(incoming()) &&
+                      // The app will use phone_vacancy as the ID to prevent duplicates
+                      candidateId == incoming().phone + '_' + incoming().vacancy;
+      
+      allow read: if true; // Allow public status check for now, can be hardened with auth or specific lookups
+      
+      allow update: if isSignedIn() && (
+        // Admin update for status
+        incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+      );
+    }
+  }
+}
