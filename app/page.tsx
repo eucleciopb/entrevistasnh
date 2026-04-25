@@ -299,7 +299,7 @@ export default function RegisterPage() {
                       <div className="flex-1">
                         <p className={`font-bold manrope ${formData.vacancy === vaga.slug ? 'text-primary' : 'text-on-surface'}`}>{vaga.title}</p>
                         <p className="text-[12px] font-bold text-primary/80 manrope">{vaga.salary}</p>
-                        <p className="text-[11px] text-on-surface-variant">Farmácia Novo Horizonte - Matriz</p>
+                        <p className="text-[11px] text-on-surface-variant">Novo Horizonte - Alumínio SP</p>
                       </div>
                       {formData.vacancy === vaga.slug && <motion.div layoutId="check" className="text-primary"><ClipboardCheck size={20} /></motion.div>}
                     </button>

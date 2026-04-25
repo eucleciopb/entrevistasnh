@@ -26,6 +26,7 @@ import { Header } from '@/components/Layout';
 import { motion, AnimatePresence } from 'motion/react';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
+import { QUESTIONS } from '@/lib/questions';
 
 export default function AdminDashboard() {
   console.log('AdminDashboard Mounting...');
@@ -37,6 +38,7 @@ export default function AdminDashboard() {
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [debugTimer, setDebugTimer] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedVacancyFilter, setSelectedVacancyFilter] = useState('');
   const [selectedCandidate, setSelectedCandidate] = useState<any | null>(null);
   const [vacancies, setVacancies] = useState<any[]>([]);
   const [editingVacancy, setEditingVacancy] = useState<any | null>(null);
@@ -216,11 +218,12 @@ export default function AdminDashboard() {
         <table className="w-full text-left border-collapse min-w-[800px]">
           <thead>
             <tr className="bg-surface-container-low border-b border-outline-variant">
+              <th className="px-6 py-4 text-[11px] font-bold text-outline uppercase tracking-widest manrope">Data</th>
               <th className="px-6 py-4 text-[11px] font-bold text-outline uppercase tracking-widest manrope">Nome</th>
+              <th className="px-6 py-4 text-[11px] font-bold text-outline uppercase tracking-widest text-center manrope">Idade</th>
               <th className="px-6 py-4 text-[11px] font-bold text-outline uppercase tracking-widest manrope">Vaga</th>
-              <th className="px-6 py-4 text-[11px] font-bold text-outline uppercase tracking-widest text-center manrope">Aderência Horário</th>
               <th className="px-6 py-4 text-[11px] font-bold text-outline uppercase tracking-widest text-center manrope">Status</th>
-              <th className="px-6 py-4 text-[11px] font-bold text-outline uppercase tracking-widest text-center manrope">Points</th>
+              <th className="px-6 py-4 text-[11px] font-bold text-outline uppercase tracking-widest text-center manrope">Score</th>
               <th className="px-6 py-4 text-[11px] font-bold text-outline uppercase tracking-widest manrope">Perfil Sugerido</th>
               <th className="px-6 py-4 text-[11px] font-bold text-outline uppercase tracking-widest text-right manrope">Ação</th>
             </tr>
@@ -228,6 +231,14 @@ export default function AdminDashboard() {
           <tbody className="divide-y divide-outline-variant">
             {data.map((cand) => (
               <tr key={cand.id} className="hover:bg-surface-container-low/50 transition-colors group">
+                <td className="px-6 py-5">
+                  <p className="text-[10px] font-bold text-outline manrope uppercase">
+                    {new Date(cand.created_at).toLocaleDateString('pt-BR')}
+                  </p>
+                  <p className="text-[9px] text-outline/60">
+                    {new Date(cand.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                  </p>
+                </td>
                 <td className="px-6 py-5">
                   <div className="flex items-center gap-4">
                     {cand.photo_url ? (
@@ -247,52 +258,47 @@ export default function AdminDashboard() {
                     )}
                     <div>
                       <p className="text-sm font-bold text-on-surface manrope">{cand.first_name} {cand.last_name}</p>
-                      <p className="text-xs text-outline">{cand.phone}</p>
+                      <p className="text-[10px] text-outline font-medium tracking-tight bg-surface-container px-2 py-0.5 rounded inline-block mt-1">{cand.phone}</p>
                     </div>
                   </div>
                 </td>
+                <td className="px-6 py-5 text-center">
+                  <span className="text-sm font-bold text-on-surface manrope">{cand.age || '-'}</span>
+                </td>
                 <td className="px-6 py-5">
-                  <span className="text-xs font-bold text-on-surface-variant flex items-center gap-2 uppercase tracking-tight">
+                  <span className="text-[11px] font-black text-on-surface-variant flex items-center gap-2 uppercase tracking-widest manrope">
                     <Stethoscope size={14} className="text-primary" />
                     {cand.vacancy}
                   </span>
                 </td>
                 <td className="px-6 py-5">
-                  <div className="flex justify-center flex-col items-center gap-1 text-center">
-                    {cand.availability_horary === 'Tenho boa flexibilidade para atuar conforme a escala da loja' ? (
-                      <span className="px-2 py-1 bg-green-100 text-green-700 rounded-md text-[9px] font-black uppercase manrope">Alta Aderência</span>
-                    ) : cand.availability_horary ? (
-                      <span className="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-md text-[9px] font-black uppercase manrope">Média Aderência</span>
-                    ) : (
-                      <span className="px-2 py-1 bg-red-100 text-red-700 rounded-md text-[9px] font-black uppercase manrope">Baixa Aderência</span>
-                    )}
-                    <p className="text-[10px] text-outline italic truncate max-w-[120px]">{cand.availability_horary || 'Não informado'}</p>
-                  </div>
-                </td>
-                <td className="px-6 py-5">
                   <div className="flex justify-center">
-                    <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest manrope ${
-                      cand.status === 'approved' ? 'bg-secondary/10 text-secondary' :
-                      cand.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
-                      'bg-surface-container-high text-on-surface-variant'
+                    <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest manrope ${
+                      cand.status === 'approved' ? 'bg-secondary/10 text-secondary border border-secondary/20' :
+                      cand.status === 'pending' ? 'bg-yellow-100 text-yellow-700 border border-yellow-200' :
+                      cand.status === 'rejected' ? 'bg-red-50 text-red-600 border border-red-100' :
+                      'bg-surface-container-high text-on-surface-variant border border-outline-variant'
                     }`}>
-                      {cand.status}
+                      {cand.status === 'approved' ? 'APROVADO' :
+                       cand.status === 'pending' ? 'ANÁLISE' :
+                       cand.status === 'rejected' ? 'REPROVADO' :
+                       cand.status || 'NOVO'}
                     </span>
                   </div>
                 </td>
                 <td className="px-6 py-5">
                   <div className="flex flex-col items-center">
-                    <div className="flex items-center gap-1 font-black text-on-surface manrope text-lg">
-                      <Star size={18} fill="#facc15" className="text-yellow-400" />
+                    <div className="flex items-center gap-1 font-black text-on-surface manrope text-base">
+                      <Star size={16} fill="#facc15" className="text-yellow-400" />
                       {cand.total_score}
                     </div>
                   </div>
                 </td>
                 <td className="px-6 py-5">
-                  <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest manrope ${
-                    cand.total_score >= 25 ? 'bg-blue-50 text-blue-700' :
-                    cand.total_score >= 19 ? 'bg-green-50 text-green-700' :
-                    'bg-surface-container-high text-on-surface-variant'
+                  <span className={`px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest manrope block text-center ${
+                    cand.total_score >= 25 ? 'bg-primary text-white shadow-sm ring-1 ring-primary/20' :
+                    cand.total_score >= 19 ? 'bg-blue-50 text-blue-700 border border-blue-100' :
+                    'bg-surface-container-high text-on-surface-variant border border-outline-variant'
                   }`}>
                     {cand.profile}
                   </span>
@@ -300,7 +306,7 @@ export default function AdminDashboard() {
                 <td className="px-6 py-5 text-right">
                   <button 
                     onClick={() => setSelectedCandidate(cand)}
-                    className="bg-primary text-white px-5 py-2 rounded-xl text-[11px] font-bold manrope shadow-sm hover:bg-primary-container transition-all active:scale-95 uppercase tracking-wider"
+                    className="bg-white border border-primary text-primary px-5 py-2 rounded-xl text-[10px] font-bold manrope shadow-sm hover:bg-primary hover:text-white transition-all active:scale-95 uppercase tracking-widest"
                   >
                     DETALHES
                   </button>
@@ -508,7 +514,12 @@ export default function AdminDashboard() {
             <>
               <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
                 <div>
-                  <h1 className="text-3xl font-extra-bold manrope text-on-surface">Gestão de Candidatos</h1>
+                  <div className="flex items-center gap-3">
+                    <h1 className="text-3xl font-extra-bold manrope text-on-surface">Gestão de Candidatos</h1>
+                    <span className="bg-primary/10 text-primary text-[10px] font-black px-2 py-0.5 rounded-md border border-primary/20 manrope uppercase">
+                      {candidates.length} INSCRITOS
+                    </span>
+                  </div>
                   <p className="text-on-surface-variant mt-1 font-medium">Analise e gerencie todos os currículos recebidos.</p>
                 </div>
                 
@@ -523,14 +534,26 @@ export default function AdminDashboard() {
                       className="pl-11 pr-4 py-2.5 bg-white border border-outline-variant rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary w-full md:w-64 manrope"
                     />
                   </div>
+                  <select 
+                    className="px-4 py-2.5 bg-white border border-outline-variant rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary font-bold manrope text-on-surface-variant"
+                    value={selectedVacancyFilter}
+                    onChange={(e) => setSelectedVacancyFilter(e.target.value)}
+                  >
+                    <option value="">Todas as Vagas</option>
+                    {vacancies.map(v => (
+                      <option key={v.slug} value={v.slug}>{v.title}</option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
               <div className="bg-white rounded-2xl border border-outline-variant shadow-sm overflow-hidden">
-                {renderCandidateTable(candidates.filter(c => 
-                  `${c.first_name} ${c.last_name}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                  c.phone.includes(searchTerm)
-                ))}
+                {renderCandidateTable(candidates.filter(c => {
+                  const matchesSearch = `${c.first_name} ${c.last_name}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    c.phone.includes(searchTerm);
+                  const matchesVacancy = !selectedVacancyFilter || c.vacancy === selectedVacancyFilter;
+                  return matchesSearch && matchesVacancy;
+                }))}
               </div>
             </>
           )}
@@ -592,7 +615,7 @@ export default function AdminDashboard() {
                         </div>
                         <h3 className="text-xl font-bold manrope text-on-surface mb-1">{vaga.title}</h3>
                         <p className="text-primary text-xs font-bold manrope mb-2">{vaga.salary || 'Salário não informado'}</p>
-                        <p className="text-on-surface-variant text-sm mb-6">Farmácia Novo Horizonte - Matriz</p>
+                        <p className="text-on-surface-variant text-sm mb-6">Novo Horizonte - Alumínio SP</p>
                         
                         <div className="flex items-center justify-between pt-4 border-t border-outline-variant">
                           <div className="flex items-center gap-2">
@@ -797,7 +820,37 @@ export default function AdminDashboard() {
                       Critérios de Avaliação
                     </h4>
                     <div className="space-y-4">
-                      {selectedCandidate.responses && typeof selectedCandidate.responses === 'object' && 
+                      {selectedCandidate.responses && Array.isArray(selectedCandidate.responses) ? (
+                        selectedCandidate.responses.map((score: number, idx: number) => {
+                          const question = QUESTIONS[idx];
+                          return (
+                            <div key={idx} className="p-4 bg-white rounded-2xl border border-outline-variant space-y-3">
+                              <div className="flex items-start gap-3">
+                                {question && (
+                                  <div className="mt-1 p-1.5 bg-primary/5 rounded-lg text-primary">
+                                    <question.icon size={16} />
+                                  </div>
+                                )}
+                                <div className="flex-1">
+                                  <p className="text-[10px] font-black text-primary uppercase tracking-widest manrope">
+                                    {question?.category || `Questão ${idx + 1}`}
+                                  </p>
+                                  <p className="text-sm font-bold text-on-surface manrope leading-tight">
+                                    {question?.question || 'Questão não encontrada'}
+                                  </p>
+                                </div>
+                                <div className={`flex-shrink-0 px-3 py-1 rounded-full text-[10px] font-black manrope border ${
+                                  score >= 3 ? 'bg-green-50 text-green-700 border-green-100' :
+                                  score >= 2 ? 'bg-blue-50 text-blue-700 border-blue-100' :
+                                  'bg-yellow-50 text-yellow-700 border-yellow-100'
+                                }`}>
+                                  {score} PTS
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })
+                      ) : selectedCandidate.responses && typeof selectedCandidate.responses === 'object' ? (
                         Object.entries(selectedCandidate.responses).map(([key, value]: [string, any]) => (
                         <div key={key} className="flex justify-between items-center p-3 bg-white rounded-xl border border-outline-variant">
                           <span className="text-xs font-bold text-on-surface-variant manrope uppercase tracking-tight max-w-[200px]">
@@ -811,7 +864,10 @@ export default function AdminDashboard() {
                             PONTUÇÃO: {value}
                           </span>
                         </div>
-                      ))}
+                      ))
+                      ) : (
+                        <p className="text-xs text-outline italic">Dados de avaliação não disponíveis.</p>
+                      )}
                     </div>
                   </div>
 
@@ -830,7 +886,7 @@ export default function AdminDashboard() {
                       {selectedCandidate.availability_horary?.includes('flexibilidade') && (
                         <div className="mt-3 inline-flex items-center gap-2 px-2 py-1 bg-green-100 text-green-700 rounded text-[9px] font-black uppercase">
                           <Star size={10} fill="currentColor" />
-                          Perfil Ideal para Matriz
+                          Perfil Ideal para Alumínio SP
                         </div>
                       )}
                     </div>
